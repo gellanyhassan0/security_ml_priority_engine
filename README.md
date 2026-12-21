@@ -30,6 +30,16 @@ streamlit run app.py
 
 The dashboard works without a pre-trained artifact; it trains a demo model at startup if `priority_model.joblib` is absent.
 
+## Deploy to Streamlit Community Cloud
+
+Deploy this repository from [Streamlit Community Cloud](https://share.streamlit.io/):
+
+1. Sign in with GitHub and choose **Create app**.
+2. Select `gellanyhassan0/security_ml_priority_engine`, branch `main`, and `app.py`.
+3. Choose **Deploy**. Community Cloud installs dependencies from `requirements.txt`.
+
+The repository must be pushed to GitHub before Cloud can deploy it. The app uses synthetic demonstration training data if `priority_model.joblib` is absent.
+
 ## Input schema and feature engineering
 
 | Field | Scale | Meaning |
