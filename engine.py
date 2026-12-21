@@ -131,8 +131,8 @@ def score_actions(raw_df: pd.DataFrame, model=None) -> pd.DataFrame:
     out["risk_score"] = baseline_risk_score(f).values
     out["rule_priority"] = out["risk_score"].map(priority_from_score)
     if model is not None:
-        out["ml_priority"] = model.predict(f)
         probs = model.predict_proba(f)
+        out["ml_priority"] = model.classes_[np.argmax(probs, axis=1)]
         out["ml_confidence"] = probs.max(axis=1).round(3)
         out["ml_uncertainty"] = (1 - probs.max(axis=1)).round(3)
     else:

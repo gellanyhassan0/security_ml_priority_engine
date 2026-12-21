@@ -13,10 +13,17 @@ st.caption("Risk-based action ranking • Explainable ML • Human-in-the-loop r
 def get_model():
     path = Path("priority_model.joblib")
     if path.exists():
-        return joblib.load(path)
-    return train_model()[0]
+        model = joblib.load(path)
+    else:
+        model = train_model()[0]
+    model.named_steps["rf"].set_params(n_jobs=1)
+    return model
 
 model = get_model()
+
+@st.cache_data(show_spinner=False)
+def get_scored_data(data, _model):
+    return score_actions(data, _model)
 
 demo = pd.DataFrame([
     {"action_id":"VULN-001","asset":"Internet-facing VPN gateway","finding":"Known exploited edge-device vulnerability","cvss":9.8,"kev":1,"exploit_maturity":0.95,"internet_exposed":1,"asset_criticality":0.95,"threat_confidence":0.95,"business_impact":0.95,"compensating_controls":0.15,"age_days":18,"patch_available":1},
@@ -41,7 +48,7 @@ with st.sidebar:
     st.caption("Required feature columns are listed in the README. Missing fields receive conservative defaults; verify before use.")
 
 raw = st.session_state.data.copy()
-scored = score_actions(raw, model)
+scored = get_scored_data(raw, model)
 
 c1,c2,c3,c4 = st.columns(4)
 c1.metric("Findings / actions", len(scored))
